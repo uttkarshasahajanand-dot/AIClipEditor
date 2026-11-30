@@ -1,26 +1,765 @@
 @import "tailwindcss";
 
+/* ClipForge AI design tokens.
+   The site is dark-only and graphite: near-black surfaces, off-white ink, bone-white buttons and one champagne accent.
+   These are the defaults, so a page that does not set its own theme (sign-in, 404, error screens) still matches. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #141414;
+  --foreground: #FAFAFA;
+  --surface: #1F1F1F;
+  --surface-raised: #262626;
+  --accent: #D6C3A0;
+  --muted: rgb(255 255 255 / 0.62);
+  --line: rgb(255 255 255 / 0.1);
+  /* Homepage (hm) tokens, graphite with a champagne accent. */
+  --hm-bg: #141414;
+  --hm-bg2: #1A1A1A;
+  --hm-card: #1F1F1F;
+  --hm-ink: #FAFAFA;
+  --hm-lime: #D6C3A0;
+  --hm-blue: #D6C3A0;
+  --hm-paper: #ECE8E0;
+  --hm-paper2: #E2DDD3;
+  --hm-paper-ink: #141414;
+  /* Landing and product (lp) tokens. */
+  --lp-bg: #141414;
+  --lp-bg2: #1A1A1A;
+  --lp-card: #1F1F1F;
+  --lp-card2: #262626;
+  --lp-line: #2E2E2E;
+  --lp-ink: #FAFAFA;
+  --lp-text2: #C4C4C4;
+  --lp-muted: #8A8A8A;
+  --lp-blue: #ECE8E0;
+  --lp-blue2: #D6C3A0;
+  --lp-sky: #D6C3A0;
+  --lp-paper: #ECE8E0;
+  --lp-paper-ink: #141414;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.5s ease-out both;
+  --animate-cap-in: cap-in 0.16s ease-out both;
+  --animate-drift: drift 9s ease-in-out infinite alternate;
+  --animate-sheen: sheen 7s linear infinite;
+  --animate-shimmer: shimmer 1.8s linear infinite;
+  --animate-scan: scan 3.4s ease-in-out infinite alternate;
+  --animate-fill: fill-bar 4.5s ease-in-out infinite;
+  --animate-scrub: scrub 14s linear infinite;
+  --animate-sweep: sweep 6s ease-in-out infinite alternate;
+  --animate-sweep-reverse: sweep 6s ease-in-out infinite alternate-reverse;
+  --animate-sweep-pct: sweep-pct 6s ease-in-out infinite alternate;
+  --animate-marquee: marquee 100s linear infinite;
+  --animate-marquee-reverse: marquee 120s linear infinite reverse;
+  --animate-pop-in: pop-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-karaoke: karaoke 3s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 1.8s ease-in-out infinite;
+  --animate-playhead: playhead 6s linear infinite alternate;
+  --animate-caption: caption-pop 3.6s ease-in-out infinite;
+  --animate-track: track 5s ease-in-out infinite alternate;
+  --animate-wave: wave 1.4s ease-in-out infinite;
+  --animate-ca-gradient: ca-gradient 7s ease-in-out infinite alternate;
+  --animate-ca-caret: ca-caret 1s steps(1) infinite;
+  --animate-ca-cursor: ca-cursor 3.6s ease-in-out infinite;
+  --animate-ca-float: ca-float 5s ease-in-out infinite alternate;
+
+  --color-hm-bg: var(--hm-bg);
+  --color-hm-bg2: var(--hm-bg2);
+  --color-hm-card: var(--hm-card);
+  --color-hm-ink: var(--hm-ink);
+  --color-hm-lime: var(--hm-lime);
+  --color-hm-blue: var(--hm-blue);
+  --color-hm-paper: var(--hm-paper);
+  --color-hm-paper2: var(--hm-paper2);
+  --color-hm-paper-ink: var(--hm-paper-ink);
+  --font-display: var(--font-display-serif), ui-serif, Georgia, serif;
+
+  --color-lp-bg: var(--lp-bg);
+  --color-lp-bg2: var(--lp-bg2);
+  --color-lp-card: var(--lp-card);
+  --color-lp-card2: var(--lp-card2);
+  --color-lp-ink: var(--lp-ink);
+  --color-lp-line: var(--lp-line);
+  --color-lp-text2: var(--lp-text2);
+  --color-lp-muted: var(--lp-muted);
+  --color-lp-blue: var(--lp-blue);
+  --color-lp-blue2: var(--lp-blue2);
+  --color-lp-sky: var(--lp-sky);
+  --color-lp-paper: var(--lp-paper);
+  --color-lp-paper-ink: var(--lp-paper-ink);
+  --font-lp: var(--font-lp-display), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Loading placeholder: a soft highlight sweeps across the surface. */
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
 }
+
+@keyframes scan {
+  from {
+    left: 4%;
+  }
+  to {
+    left: 96%;
+  }
+}
+
+@keyframes fill-bar {
+  0% {
+    width: 4%;
+  }
+  80%,
+  100% {
+    width: 100%;
+  }
+}
+
+@keyframes scrub {
+  from {
+    left: 0;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+/* Subject sweeps left and right (px units work inside SVG user space). */
+@keyframes sweep {
+  from {
+    transform: translateX(calc(var(--amp, 60px) * -1));
+  }
+  to {
+    transform: translateX(var(--amp, 60px));
+  }
+}
+
+/* Same sweep for HTML boxes, expressed as a percentage of their own width. */
+@keyframes sweep-pct {
+  from {
+    transform: translateX(calc(var(--amp-pct, 60%) * -1));
+  }
+  to {
+    transform: translateX(var(--amp-pct, 60%));
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Karaoke caption word: gray, then dark while it is "spoken". */
+@keyframes karaoke {
+  0%,
+  100% {
+    color: #8d8d92;
+  }
+  6%,
+  30% {
+    color: #0b0b0c;
+  }
+  36% {
+    color: #8d8d92;
+  }
+}
+
+@keyframes pulse-ring {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes playhead {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--travel, 120px));
+  }
+}
+
+/* One caption word lights up briefly, then returns to white. */
+@keyframes caption-pop {
+  0%,
+  22%,
+  100% {
+    color: #fff;
+    transform: scale(1);
+  }
+  4%,
+  17% {
+    color: #ffe14d;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes track {
+  from {
+    transform: translate3d(-12%, 2%, 0);
+  }
+  to {
+    transform: translate3d(16%, -2%, 0);
+  }
+}
+
+@keyframes wave {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(-6%, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(6%, 0, 0) scale(1.12);
+  }
+}
+
+@keyframes sheen {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 200% 50%;
+  }
+}
+
+/* Base styles live in a layer so Tailwind utilities can override them. */
+@layer base {
+  html {
+    background: var(--background);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* Text fields show focus on their wrapper instead (see VideoInput). */
+  :focus-visible:not(input, textarea) {
+    outline: 2px solid rgb(255 255 255 / 0.85);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Partner section marquees: every group slides left by its own width plus the
+   gap, so the next group takes its place and the loop has no jump. */
+.partner-row {
+  --gap: 1.5rem;
+  display: flex;
+  width: 100%;
+  gap: var(--gap);
+}
+.partner-row[data-kind="creators"] {
+  --gw: calc(4 * 20rem + 3 * var(--gap));
+  --dur: 20s;
+}
+.partner-row[data-kind="growth"] {
+  --gw: calc(8 * 18.75rem + 7 * var(--gap));
+  --dur: 40s;
+}
+@media (max-width: 767px) {
+  .partner-row {
+    --gap: 0.5rem;
+  }
+  .partner-row[data-kind="growth"] {
+    --gw: calc(8 * 15.625rem + 7 * var(--gap));
+  }
+}
+.partner-group {
+  display: flex;
+  flex: none;
+  gap: var(--gap);
+  animation: partner-marquee var(--dur) linear infinite;
+}
+.partner-group:first-child {
+  margin-left: calc(-1 * (var(--gw) + var(--gap)));
+}
+@keyframes partner-marquee {
+  to {
+    transform: translateX(calc(-100% - var(--gap)));
+  }
+}
+@keyframes partner-pane-in {
+  from {
+    opacity: 0;
+  }
+}
+.partner-pane {
+  animation: partner-pane-in 0.3s ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .partner-group,
+  .partner-pane {
+    animation: none;
+  }
+}
+
+/* Final CTA. The input bar sticks to the bottom of the screen from 992px up
+   and its backdrop grows into the card as the section scrolls in; below that
+   the card is static. */
+.cta-input {
+  position: relative;
+  isolation: isolate;
+  margin-top: -92px;
+  margin-bottom: 48px;
+}
+.cta-bg {
+  position: absolute;
+  z-index: -1;
+  inset-inline: 0;
+  top: -126px;
+  bottom: -48px;
+  overflow: hidden;
+  border-radius: 20px;
+  background-color: rgb(68 68 68 / 0.5);
+  backdrop-filter: blur(40px);
+}
+.cta-art {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(60% 85% at 22% 18%, rgb(196 128 138 / 0.6), transparent 70%),
+    radial-gradient(55% 75% at 80% 85%, rgb(128 96 96 / 0.55), transparent 70%),
+    radial-gradient(70% 90% at 62% 8%, rgb(160 108 118 / 0.45), transparent 70%);
+  background-size: 160% 160%;
+  animation: cta-drift 6.766s ease-in-out infinite;
+}
+.cta-art.cta-art-video {
+  background-image: none;
+  animation: none;
+}
+.cta-wrapper {
+  background-color: rgb(255 255 255 / 0.15);
+  backdrop-filter: blur(5px);
+}
+@keyframes cta-drift {
+  50% {
+    background-position: 100% 100%;
+  }
+}
+@media (min-width: 768px) {
+  .cta-input {
+    margin-top: -338.08px;
+    margin-bottom: 280.08px;
+  }
+  .cta-bg {
+    inset-inline: -16px;
+    top: -200px;
+    bottom: -120px;
+  }
+}
+@media (min-width: 992px) {
+  .cta-input {
+    position: sticky;
+    bottom: 1rem;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.3s ease,
+      visibility 0s ease 0.3s;
+  }
+  .cta-input[data-visible="true"] {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.3s ease,
+      visibility 0s ease 0s;
+  }
+  .cta-bg {
+    inset-inline: 0;
+    margin-inline: auto;
+    width: 100%;
+    max-width: 450.08px;
+    top: 0;
+    bottom: 0;
+    border-radius: 100px;
+    transition:
+      max-width 0.25s ease-out 0s,
+      top 0.25s ease-out 0s,
+      bottom 0.25s ease-out 0s,
+      border-radius 0.25s ease-out 0s;
+  }
+  .cta-input[data-animated="true"] .cta-bg {
+    max-width: 100%;
+    top: -12.5rem;
+    bottom: -7.5rem;
+    border-radius: 1.25rem;
+    transition-delay: 0.3s;
+  }
+  .cta-art {
+    visibility: hidden;
+    transition: visibility 0s ease-out 0s;
+  }
+  .cta-input[data-animated="true"] .cta-art {
+    visibility: visible;
+    transition-delay: 0.5s;
+  }
+  .cta-wrapper {
+    background-color: transparent;
+    backdrop-filter: none;
+    transition:
+      background-color 0.1s ease-out 0s,
+      backdrop-filter 0.1s ease-out 0s;
+  }
+  .cta-input[data-animated="true"] .cta-wrapper {
+    background-color: rgb(255 255 255 / 0.15);
+    backdrop-filter: blur(5px);
+    transition-delay: 0.15s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta-art {
+    animation: none;
+  }
+}
+
+/* Hero headline pill: once measured, the two phrase lines stack and swap. */
+.hh-pill[data-ready] .hh-stage {
+  width: 100%;
+}
+.hh-pill[data-ready] .hh-line {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: calc(0.1944em - 3.67px);
+  will-change: transform, opacity;
+}
+
+/* ClipAnything page */
+@keyframes ca-gradient {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+@keyframes ca-caret {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes ca-cursor {
+  0%,
+  100% {
+    transform: translate(40px, 36px);
+  }
+  35%,
+  60% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(0, 0) scale(0.88);
+  }
+}
+@keyframes ca-float {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(6px, -5px);
+  }
+}
+
+@keyframes cap-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Export to XML hero visual: a 9 second loop on a 1104x284 canvas (button, XML file, editor slides up and pans to the timeline). */
+.xv-run {
+  animation-duration: 9s;
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+  animation-play-state: var(--xv-ps, running);
+}
+.xv-button {
+  animation-name: xv-button;
+}
+.xv-file {
+  animation-name: xv-file;
+}
+.xv-app {
+  animation-name: xv-app;
+}
+.xv-cursor {
+  animation-name: xv-cursor;
+}
+.xv-grow {
+  animation-name: xv-grow;
+  transform-origin: left center;
+}
+@keyframes xv-button {
+  0% { opacity: 0; transform: scale(0.94); }
+  4%, 11% { opacity: 1; transform: scale(1); }
+  16%, 100% { opacity: 0; transform: scale(0.9); }
+}
+@keyframes xv-file {
+  0%, 12% { opacity: 0; transform: translateY(14px) scale(0.9); }
+  18% { opacity: 1; transform: translateY(0) scale(1); animation-timing-function: ease-in-out; }
+  26% { transform: translateY(-6px); animation-timing-function: ease-in-out; }
+  34% { transform: translateY(2px); animation-timing-function: ease-in-out; }
+  42% { opacity: 1; transform: translateY(-4px); }
+  47%, 100% { opacity: 0; transform: translateY(-10px) scale(0.96); }
+}
+@keyframes xv-app {
+  0%, 45% { opacity: 0; transform: translateY(300px); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  53% { opacity: 1; transform: translateY(0); }
+  60% { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  72%, 95% { opacity: 1; transform: translateY(-226px); }
+  100% { opacity: 0; transform: translateY(-226px); }
+}
+@keyframes xv-cursor {
+  0%, 72% { opacity: 0; transform: translate(-90px, 24px); }
+  76% { opacity: 1; transform: translate(-90px, 24px); animation-timing-function: ease-in-out; }
+  84% { opacity: 1; transform: translate(0, 0); }
+  93% { opacity: 1; transform: translate(40px, 0); }
+  97%, 100% { opacity: 0; transform: translate(40px, 0); }
+}
+@keyframes xv-grow {
+  0%, 82% { transform: scaleX(1); }
+  92%, 100% { transform: scaleX(1.32); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xv-run { animation: none; }
+  .xv-button, .xv-file, .xv-cursor { opacity: 0; }
+  .xv-app { opacity: 1; transform: translateY(-226px); }
+}
+
+/* Thumbnail maker: two rows drifting in opposite directions at about 91px/s (nine 285px items per half). */
+.tm-track {
+  animation: tm-left 28s linear infinite;
+}
+.tm-track-rev {
+  animation-name: tm-right;
+}
+@keyframes tm-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes tm-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-track { animation: none; }
+}
+
+/* AI Reframe genre row: drifts to the right at about 61px/s (one group of ten is 2554px). */
+.rf-track {
+  animation: rf-right 42s linear infinite;
+}
+@keyframes rf-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rf-track { animation: none; }
+}
+
+/* Team workspace: collaborator cursors wander over the editor; the timeline playhead scrubs; API flow dashes travel. */
+@keyframes tw-drift {
+  0%, 100% { transform: translate(0, 0); }
+  35% { transform: translate(var(--dx), var(--dy)); }
+  70% { transform: translate(calc(var(--dx) * -0.4), calc(var(--dy) * 0.6)); }
+}
+@keyframes tw-scrub {
+  from { left: 6%; }
+  to { left: 94%; }
+}
+@keyframes tw-flow {
+  to { stroke-dashoffset: -16; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tw-flow-line { animation: none !important; }
+}
+
+/* Enhance audio: hero progress bar and transcript cursor, creators-style drift. */
+@keyframes ea-progress {
+  from { width: 4%; }
+  to { width: 96%; }
+}
+@keyframes ea-cursor {
+  0%, 100% { transform: translate(0, 0); }
+  30% { transform: translate(60px, -6px); }
+  65% { transform: translate(150px, 34px); }
+}
+@keyframes ea-glow {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.04); }
+}
+
+/* Resources: customer-stories wall drifts; changelog like pop. */
+@keyframes cs-drift {
+  from { transform: translateY(0); }
+  to { transform: translateY(-34%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-track { animation: none; }
+}
+
+/* Homepage (Forge) motion. All of it stops under prefers-reduced-motion. */
+@keyframes hm-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes hm-glow {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.06); }
+}
+@keyframes hm-wave {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+@keyframes hm-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes hm-scan {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+@keyframes hm-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hm-float { animation: hm-float 6s ease-in-out infinite; }
+.hm-glow { animation: hm-glow 7s ease-in-out infinite; }
+.hm-wave { animation: hm-wave 1.3s ease-in-out infinite; transform-origin: center; }
+.hm-drift { animation: hm-drift 70s linear infinite; }
+.hm-scan { animation: hm-scan 2.6s ease-in-out infinite; }
+.hm-rise { animation: hm-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hm-grain {
+  background-image: radial-gradient(rgb(242 239 230 / 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm-float, .hm-glow, .hm-wave, .hm-drift, .hm-scan, .hm-rise { animation: none !important; }
+}
+
+@keyframes hm-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm-fill { animation: none !important; transform: scaleX(1); }
+}
+
+/* Landing page motion. Everything stops under prefers-reduced-motion. */
+@keyframes lp-scan { from { transform: translateX(-120%); } to { transform: translateX(520%); } }
+@keyframes lp-marquee { to { transform: translateX(-50%); } }
+@keyframes lp-pulse { 0%, 100% { opacity: 0.45; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes lp-rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes lp-float { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-12px) rotate(var(--r, 0deg)); } }
+@keyframes lp-shine { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
+.lp-scan { animation: lp-scan 3.2s cubic-bezier(0.5, 0, 0.5, 1) infinite; }
+.lp-marquee { animation: lp-marquee 60s linear infinite; }
+.lp-pulse { animation: lp-pulse 2.4s ease-in-out infinite; }
+.lp-rise { animation: lp-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.lp-float { animation: lp-float 7s ease-in-out infinite; }
+.lp-shine { background-size: 200% 100%; animation: lp-shine 6s linear infinite; }
+.lp-grain { background-image: radial-gradient(rgb(244 241 234 / 0.06) 1px, transparent 1px); background-size: 24px 24px; }
+@media (prefers-reduced-motion: reduce) {
+  .lp-scan, .lp-marquee, .lp-pulse, .lp-rise, .lp-float, .lp-shine { animation: none !important; }
+}
+
+/* Landing navigation entrance. */
+@keyframes lp-drop { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+.lp-drop { animation: lp-drop 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@media (prefers-reduced-motion: reduce) { .lp-drop { animation: none !important; } }
