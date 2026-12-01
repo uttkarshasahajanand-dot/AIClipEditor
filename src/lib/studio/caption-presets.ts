@@ -1,17 +1,18 @@
 import { DEFAULT_STYLE, type CapStyle } from "@/lib/captions";
+import type { MessageKey } from "@/lib/i18n";
 
 /** Ready-made caption looks. Each one is just a full CapStyle, so the editor controls keep working after a preset is applied. */
-export type CaptionPreset = { id: string; name: string; note: string; style: CapStyle };
+export type CaptionPreset = { id: string; nameKey: MessageKey; noteKey: MessageKey; style: CapStyle };
 
 const BOX = "rgb(0 0 0 / 0.72)";
 
 export const CAPTION_PRESETS: CaptionPreset[] = [
-  { id: "karaoke", name: "Karaoke", note: "Words light up as they are spoken", style: { ...DEFAULT_STYLE } },
-  { id: "pop", name: "Pop", note: "Heavy type, bright highlight", style: { ...DEFAULT_STYLE, font: "Impact", size: 1.15, color: "#FFFFFF", highlight: "#FFE14A", mode: "karaoke", uppercase: true, bold: false, position: "middle" } },
-  { id: "minimal", name: "Minimal", note: "Quiet serif, sentence case", style: { ...DEFAULT_STYLE, font: "Georgia", size: 0.85, color: "#FFFFFF", highlight: "#E9E1CF", mode: "plain", uppercase: false, bold: false, position: "bottom" } },
-  { id: "boxed", name: "Boxed", note: "Text on a dark bar, easy to read on busy video", style: { ...DEFAULT_STYLE, font: "Verdana", size: 0.8, color: "#FFFFFF", highlight: "#D6C3A0", mode: "plain", uppercase: false, bold: true, position: "bottom", box: BOX } },
-  { id: "one-word", name: "One word", note: "A single large word at a time", style: { ...DEFAULT_STYLE, font: "Impact", size: 1.5, highlight: "#FFFFFF", mode: "word", uppercase: true, bold: false, position: "middle" } },
-  { id: "typewriter", name: "Typewriter", note: "Monospace lines near the top", style: { ...DEFAULT_STYLE, font: "Courier New", size: 0.85, color: "#E9E1CF", highlight: "#D6C3A0", mode: "plain", uppercase: false, bold: true, position: "top", box: BOX } },
+  { id: "karaoke", nameKey: "clips.preset.karaoke.name", noteKey: "clips.preset.karaoke.note", style: { ...DEFAULT_STYLE } },
+  { id: "pop", nameKey: "clips.preset.pop.name", noteKey: "clips.preset.pop.note", style: { ...DEFAULT_STYLE, font: "Impact", size: 1.15, color: "#FFFFFF", highlight: "#FFE14A", mode: "karaoke", uppercase: true, bold: false, position: "middle" } },
+  { id: "minimal", nameKey: "clips.preset.minimal.name", noteKey: "clips.preset.minimal.note", style: { ...DEFAULT_STYLE, font: "Georgia", size: 0.85, color: "#FFFFFF", highlight: "#E9E1CF", mode: "plain", uppercase: false, bold: false, position: "bottom" } },
+  { id: "boxed", nameKey: "clips.preset.boxed.name", noteKey: "clips.preset.boxed.note", style: { ...DEFAULT_STYLE, font: "Verdana", size: 0.8, color: "#FFFFFF", highlight: "#D6C3A0", mode: "plain", uppercase: false, bold: true, position: "bottom", box: BOX } },
+  { id: "one-word", nameKey: "clips.preset.one-word.name", noteKey: "clips.preset.one-word.note", style: { ...DEFAULT_STYLE, font: "Impact", size: 1.5, highlight: "#FFFFFF", mode: "word", uppercase: true, bold: false, position: "middle" } },
+  { id: "typewriter", nameKey: "clips.preset.typewriter.name", noteKey: "clips.preset.typewriter.note", style: { ...DEFAULT_STYLE, font: "Courier New", size: 0.85, color: "#E9E1CF", highlight: "#D6C3A0", mode: "plain", uppercase: false, bold: true, position: "top", box: BOX } },
 ];
 
 const KEYS: (keyof CapStyle)[] = ["font", "size", "color", "highlight", "outline", "position", "mode", "uppercase", "bold"];

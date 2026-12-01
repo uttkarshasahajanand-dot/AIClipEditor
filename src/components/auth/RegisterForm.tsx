@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { passwordStrength, registerDemo, useAuth } from "@/lib/auth";
+import { passwordStrength, registerWithApi, useAuth } from "@/lib/auth";
 import { Divider, GoogleButton, PasswordField, Spinner, SuccessCard, TextField } from "./AuthShell";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -21,7 +21,7 @@ export function RegisterForm() {
   const [terms, setTerms] = useState(false);
   const [errs, setErrs] = useState<Errs>({});
   const [phase, setPhase] = useState<"idle" | "loading" | "done">("idle");
-  const [notice, setNotice] = useState<string | null>(null);
+  // const [notice, setNotice] = useState<string | null>(null);
   const strength = passwordStrength(pw);
 
   useEffect(() => {
@@ -42,11 +42,11 @@ export function RegisterForm() {
     setErrs(x);
     if (Object.keys(x).length) return;
     setPhase("loading");
-    await new Promise((r) => setTimeout(r, 900));
-    const r = await registerDemo(name, email, pw, true);
+    const r = await registerWithApi(name, email, pw, confirm, true);
     if (!r.ok) {
       setPhase("idle");
-      setErrs(r.field === "email" ? { email: r.error } : { form: r.error });
+      const k = { name: "name", email: "email", password: "pw", confirmPassword: "confirm" } as const;
+      setErrs(r.field ? { [k[r.field]]: r.error } : { form: r.error });
       return;
     }
     setPhase("done");
@@ -62,8 +62,12 @@ export function RegisterForm() {
       <p className="m-0 mt-3 text-[15px] text-hm-ink/55">Create a demo account and try the whole workflow, from upload to schedule.</p>
 
       <div className="mt-8">
-        <GoogleButton label="Sign up with Google" onClick={() => setNotice("Google sign-up is not connected in this demo. Use the email form below.")} />
-        {notice && <p role="status" className="m-0 mt-3 rounded-xl bg-hm-ink/[0.07] px-4 py-3 text-[13px] leading-relaxed text-hm-ink ring-1 ring-hm-ink/15">{notice}</p>}
+<GoogleButton
+  label="Sign up with Google"
+  onClick={() => {
+    window.location.href = "/api/auth/google";
+  }}
+/>       
       </div>
       <Divider>or with email</Divider>
 

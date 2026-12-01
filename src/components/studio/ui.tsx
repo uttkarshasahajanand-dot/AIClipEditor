@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useT } from "@/lib/i18n";
 
 const PATHS: Record<string, ReactNode> = {
   upload: <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />,
@@ -124,6 +125,7 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
 
 /** Slide-over panel with a dimmed backdrop. Closes on Escape or backdrop click. */
 export function Drawer({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode }) {
+  const { t } = useT();
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -138,10 +140,10 @@ export function Drawer({ open, onClose, title, children }: { open: boolean; onCl
   return (
     <div className={`fixed inset-0 z-[80] ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
       <div onClick={onClose} className={`absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`} />
-      <aside role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : "Details"} className={`absolute inset-y-0 right-0 flex w-full max-w-[480px] flex-col bg-hm-bg2 shadow-[-30px_0_80px_-20px_rgb(0_0_0/0.7)] ring-1 ring-hm-ink/10 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "translate-x-0" : "translate-x-full"}`}>
+      <aside role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : t("ui.details")} className={`absolute inset-y-0 right-0 flex w-full max-w-[480px] flex-col bg-hm-bg2 shadow-[-30px_0_80px_-20px_rgb(0_0_0/0.7)] ring-1 ring-hm-ink/10 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "translate-x-0" : "translate-x-full"}`}>
         <header className="flex items-center justify-between gap-3 border-b border-hm-ink/10 px-5 py-4">
           <h2 className="m-0 min-w-0 truncate text-[16px] font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="grid size-10 flex-none cursor-pointer place-items-center rounded-full text-hm-ink/70 transition-colors hover:bg-hm-ink/10 hover:text-hm-ink">
+          <button type="button" onClick={onClose} aria-label={t("common.close")} className="grid size-10 flex-none cursor-pointer place-items-center rounded-full text-hm-ink/70 transition-colors hover:bg-hm-ink/10 hover:text-hm-ink">
             <Icon name="x" />
           </button>
         </header>

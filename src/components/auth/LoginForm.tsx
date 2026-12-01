@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { loginAsGuest, loginDemo, useAuth } from "@/lib/auth";
+import { loginAsGuest, loginWithApi, useAuth } from "@/lib/auth";
 import { Divider, GoogleButton, PasswordField, Spinner, SuccessCard, TextField } from "./AuthShell";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -19,7 +19,7 @@ export function LoginForm() {
   const [remember, setRemember] = useState(true);
   const [errs, setErrs] = useState<{ email?: string; pw?: string; form?: string }>({});
   const [phase, setPhase] = useState<"idle" | "loading" | "done">("idle");
-  const [notice, setNotice] = useState<string | null>(null);
+ // const [notice, setNotice] = useState<string | null>(null);
   const [forgot, setForgot] = useState(false);
 
   // Someone who is already signed in has no reason to be here.
@@ -40,8 +40,7 @@ export function LoginForm() {
     setErrs(x);
     if (x.email || x.pw) return;
     setPhase("loading");
-    await new Promise((r) => setTimeout(r, 800));
-    const r = await loginDemo(email, pw, remember);
+    const r = await loginWithApi(email, pw, remember);
     if (!r.ok) {
       setPhase("idle");
       setErrs(r.field === "email" ? { email: r.error } : r.field === "password" ? { pw: r.error } : { form: r.error });
@@ -50,7 +49,7 @@ export function LoginForm() {
     goIn();
   };
 
-  if (phase === "done") return <SuccessCard title="Signed in (demo)" text="Opening your studio..." />;
+  if (phase === "done") return <SuccessCard title="Signed in" text="Opening your studio..." />;
 
   return (
     <div>
@@ -59,8 +58,13 @@ export function LoginForm() {
       <p className="m-0 mt-3 text-[15px] text-hm-ink/55">Pick up your clips where you left them.</p>
 
       <div className="mt-8">
-        <GoogleButton label="Continue with Google" onClick={() => setNotice("Google sign-in is not connected in this demo. Use email below, or the demo account.")} />
-        {notice && <p role="status" className="m-0 mt-3 rounded-xl bg-hm-ink/[0.07] px-4 py-3 text-[13px] leading-relaxed text-hm-ink ring-1 ring-hm-ink/15">{notice}</p>}
+        <GoogleButton
+  label="Continue with Google"
+  onClick={() => {
+    window.location.href = "/api/auth/google";
+  }}
+/>
+       
       </div>
       <Divider>or with email</Divider>
 

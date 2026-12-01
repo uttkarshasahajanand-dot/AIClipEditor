@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { useT, type MessageKey } from "@/lib/i18n";
 import { fmtTime } from "@/lib/studio/media";
 import { setProjectFilter, useStudio } from "@/lib/studio/store";
 import type { Project } from "@/lib/studio/types";
@@ -30,6 +31,7 @@ function Bar({ label, value, hint }: { label: string; value: number; hint?: stri
 
 /** What the demo analysis "found" in a project: summary, speakers, topics, a transcript and the clips cut from it. All hand-written sample content. */
 export function ProjectDetail({ project, onClose }: { project: Project; onClose: () => void }) {
+  const { t } = useT();
   const s = useStudio();
   const router = useRouter();
   const [tab, setTab] = useState<"overview" | "transcript" | "clips">("overview");
@@ -37,7 +39,7 @@ export function ProjectDetail({ project, onClose }: { project: Project; onClose:
   const clips = useMemo(() => s.clips.filter((c) => c.projectId === project.id).sort((a, b) => (a.srcStart ?? 0) - (b.srcStart ?? 0)), [s.clips, project.id]);
   const clipByText = useMemo(() => {
     const m = new Map<string, string>();
-    clips.forEach((c) => (c.transcript ?? []).forEach((t) => m.set(t.text, c.id)));
+    clips.forEach((c) => (c.transcript ?? []).forEach((tl) => m.set(tl.text, c.id)));
     return m;
   }, [clips]);
   const lines = useMemo(() => {
@@ -57,34 +59,34 @@ export function ProjectDetail({ project, onClose }: { project: Project; onClose:
         <p className="m-0 mt-1 font-mono text-[11.5px] text-lp-muted">{project.file} / {fmtLong(project.duration)} / {project.resolution} / {project.sizeLabel}</p>
       </div>
       <dl className="m-0 grid grid-cols-3 gap-2 text-center">
-        {[[clips.length, "clips"], [avg || "-", "avg score"], [project.speakers.length || "-", "speakers"]].map(([n, l]) => (
-          <div key={String(l)} className="rounded-xl bg-hm-ink/[0.05] py-2.5"><dd className="m-0 text-[16px] font-semibold">{n}</dd><dt className="font-mono text-[9.5px] tracking-wide text-lp-muted uppercase">{l}</dt></div>
+        {([[clips.length, "project.stat.clips"], [avg || "-", "project.stat.avgScore"], [project.speakers.length || "-", "project.stat.speakers"]] as [string | number, MessageKey][]).map(([n, l]) => (
+          <div key={l} className="min-w-0 rounded-xl bg-hm-ink/[0.05] px-1 py-2.5"><dd className="m-0 text-[16px] font-semibold">{n}</dd><dt className="font-mono text-[9.5px] leading-tight tracking-wide [overflow-wrap:anywhere] text-lp-muted uppercase">{t(l)}</dt></div>
         ))}
       </dl>
-      <Segmented label="Project section" value={tab} onChange={setTab} className="self-start" options={[{ value: "overview", label: "Overview" }, { value: "transcript", label: "Transcript" }, { value: "clips", label: `Clips (${clips.length})` }]} />
+      <Segmented label={t("project.sectionLabel")} value={tab} onChange={setTab} className="self-start" options={[{ value: "overview", label: t("project.tab.overview") }, { value: "transcript", label: t("project.tab.transcript") }, { value: "clips", label: t("project.tab.clips", { count: clips.length }) }]} />
 
       {tab === "overview" && (
         <div className="flex flex-col gap-5">
           <div className="rounded-xl bg-hm-ink/[0.05] p-4">
-            <p className="m-0 mb-2 flex items-center gap-2 font-mono text-[10.5px] tracking-wide text-lp-muted uppercase">AI summary <Badge tone="amber">Simulated</Badge></p>
+            <p className="m-0 mb-2 flex items-center gap-2 font-mono text-[10.5px] tracking-wide text-lp-muted uppercase">{t("project.overview.summary")} <Badge tone="amber">{t("common.simulated")}</Badge></p>
             <p className="m-0 text-[14px] leading-relaxed text-lp-text2">{project.summary}</p>
-            {project.sentiment !== "Not analysed" && <p className="m-0 mt-3 text-[13px] text-lp-muted">Tone: <span className="text-hm-ink">{project.sentiment}</span></p>}
+            {project.sentiment !== "Not analysed" && <p className="m-0 mt-3 text-[13px] text-lp-muted">{t("project.overview.tone")} <span className="text-hm-ink">{project.sentiment}</span></p>}
           </div>
           {project.speakers.length > 0 && (
             <div>
-              <p className="m-0 mb-2 font-mono text-[10.5px] tracking-wide text-lp-muted uppercase">Speakers</p>
-              <ul className="m-0 flex list-none flex-col gap-3 p-0">{project.speakers.map((sp) => <Bar key={sp.name} label={`${sp.name} (${sp.role})`} value={sp.share} hint={`${sp.share}% of talk time`} />)}</ul>
+              <p className="m-0 mb-2 font-mono text-[10.5px] tracking-wide text-lp-muted uppercase">{t("project.overview.speakers")}</p>
+              <ul className="m-0 flex list-none flex-col gap-3 p-0">{project.speakers.map((sp) => <Bar key={sp.name} label={`${sp.name} (${sp.role})`} value={sp.share} hint={t("project.overview.talkTime", { percent: sp.share })} />)}</ul>
             </div>
           )}
           {project.topics.length > 0 && (
             <div>
-              <p className="m-0 mb-2 font-mono text-[10.5px] tracking-wide text-lp-muted uppercase">Topics</p>
-              <ul className="m-0 flex list-none flex-col gap-3 p-0">{project.topics.map((t) => <Bar key={t.label} label={t.label} value={t.share} />)}</ul>
+              <p className="m-0 mb-2 font-mono text-[10.5px] tracking-wide text-lp-muted uppercase">{t("project.overview.topics")}</p>
+              <ul className="m-0 flex list-none flex-col gap-3 p-0">{project.topics.map((tp) => <Bar key={tp.label} label={tp.label} value={tp.share} />)}</ul>
             </div>
           )}
           {clips.length > 0 && (
             <div>
-              <p className="m-0 mb-2 font-mono text-[10.5px] tracking-wide text-lp-muted uppercase">Key moments</p>
+              <p className="m-0 mb-2 font-mono text-[10.5px] tracking-wide text-lp-muted uppercase">{t("project.overview.keyMoments")}</p>
               <ol className="m-0 flex list-none flex-col gap-1.5 p-0">
                 {clips.map((c) => (
                   <li key={c.id}>
@@ -98,27 +100,27 @@ export function ProjectDetail({ project, onClose }: { project: Project; onClose:
               </ol>
             </div>
           )}
-          <p className="m-0 text-[12px] leading-relaxed text-lp-muted">{isDemo ? "Sample content: the people, transcript and scores are written by hand. The preview footage is licensed stock video that stands in for the original recording." : "Placeholder analysis for your own video. Nothing was listened to or watched."}</p>
+          <p className="m-0 text-[12px] leading-relaxed text-lp-muted">{t(isDemo ? "project.overview.noteDemo" : "project.overview.noteUpload")}</p>
         </div>
       )}
 
       {tab === "transcript" && (
         <div className="flex flex-col gap-3">
           {project.transcript.length === 0 ? (
-            <p className="m-0 rounded-xl bg-hm-ink/[0.05] p-4 text-[13.5px] leading-relaxed text-lp-muted">This demo does not transcribe uploaded videos, so there is no transcript here. The sample projects include one.</p>
+            <p className="m-0 rounded-xl bg-hm-ink/[0.05] p-4 text-[13.5px] leading-relaxed text-lp-muted">{t("project.transcript.none")}</p>
           ) : (
             <>
-              <input type="search" aria-label="Search the transcript" placeholder="Search the transcript" value={q} onChange={(e) => setQ(e.target.value)} className={inputCls} />
-              <p className="m-0 text-[12px] text-lp-muted">Sample transcript, written by hand. Lines that became a clip link to its editor.</p>
+              <input type="search" aria-label={t("project.transcript.search")} placeholder={t("project.transcript.search")} value={q} onChange={(e) => setQ(e.target.value)} className={inputCls} />
+              <p className="m-0 text-[12px] text-lp-muted">{t("project.transcript.note")}</p>
               <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
-                {lines.length === 0 && <li className="p-4 text-center text-[13px] text-lp-muted">No lines match.</li>}
+                {lines.length === 0 && <li className="p-4 text-center text-[13px] text-lp-muted">{t("project.transcript.noMatch")}</li>}
                 {lines.map((l, i) => {
                   const cid = clipByText.get(l.text);
                   return (
                     <li key={`${l.off}-${i}`} className={`flex gap-3 rounded-lg px-3 py-2.5 text-[13px] ${cid ? "bg-lp-blue2/10 ring-1 ring-lp-blue2/30" : "bg-hm-ink/[0.04]"}`}>
                       <span className="w-14 flex-none pt-0.5 font-mono text-[11px] text-lp-muted">{fmtLong(l.off)}</span>
                       <span className="min-w-0 flex-1"><span className="block font-medium text-hm-ink">{l.speaker}</span><span className="block leading-relaxed text-lp-text2">{l.text}</span></span>
-                      {cid && <Link href={`/app/clips/${cid}`} onClick={onClose} className="self-start rounded-md bg-hm-ink/10 px-2 py-1 font-mono text-[10px] text-lp-sky uppercase hover:bg-hm-ink/15">Clip</Link>}
+                      {cid && <Link href={`/app/clips/${cid}`} onClick={onClose} className="self-start rounded-md bg-hm-ink/10 px-2 py-1 font-mono text-[10px] text-lp-sky uppercase hover:bg-hm-ink/15">{t("project.transcript.clipLink")}</Link>}
                     </li>
                   );
                 })}
@@ -130,12 +132,12 @@ export function ProjectDetail({ project, onClose }: { project: Project; onClose:
 
       {tab === "clips" && (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {clips.length === 0 && <li className="rounded-xl bg-hm-ink/[0.05] p-4 text-[13.5px] text-lp-muted">No clips left in this project.</li>}
+          {clips.length === 0 && <li className="rounded-xl bg-hm-ink/[0.05] p-4 text-[13.5px] text-lp-muted">{t("project.clips.none")}</li>}
           {clips.map((c) => (
             <li key={c.id}>
               <Link href={`/app/clips/${c.id}`} onClick={onClose} className="flex items-center gap-3 rounded-xl bg-hm-ink/[0.05] p-2.5 transition-colors hover:bg-hm-ink/[0.09]">
                 <span className="relative h-16 w-12 flex-none overflow-hidden rounded-lg bg-black">{(c.thumb ?? c.poster) && <img src={(c.thumb ?? c.poster) as string} alt="" className="size-full object-cover" />}</span>
-                <span className="min-w-0 flex-1"><span className="block truncate text-[13.5px] font-medium">{c.title}</span><span className="block font-mono text-[11px] text-lp-muted">{c.category} / {fmtTime(c.end - c.start)} / at {fmtLong(c.srcStart ?? c.start)}</span></span>
+                <span className="min-w-0 flex-1"><span className="block truncate text-[13.5px] font-medium">{c.title}</span><span className="block font-mono text-[11px] text-lp-muted">{t("project.clips.meta", { category: t(`category.${c.category}`), length: fmtTime(c.end - c.start), time: fmtLong(c.srcStart ?? c.start) })}</span></span>
                 <span className="grid size-9 flex-none place-items-center rounded-full bg-lp-blue2/15 font-mono text-[12px] text-lp-sky">{c.score}</span>
               </Link>
             </li>
@@ -143,7 +145,7 @@ export function ProjectDetail({ project, onClose }: { project: Project; onClose:
         </ul>
       )}
 
-      <Btn variant="lime" icon="film" disabled={clips.length === 0} onClick={() => { setProjectFilter(project.id); onClose(); router.push("/app/clips"); }}>Open clips for this project</Btn>
+      <Btn variant="lime" icon="film" disabled={clips.length === 0} onClick={() => { setProjectFilter(project.id); onClose(); router.push("/app/clips"); }}>{t("project.openClips")}</Btn>
     </div>
   );
 }

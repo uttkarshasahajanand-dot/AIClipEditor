@@ -751,7 +751,8 @@
 .lp-scan { animation: lp-scan 3.2s cubic-bezier(0.5, 0, 0.5, 1) infinite; }
 .lp-marquee { animation: lp-marquee 60s linear infinite; }
 .lp-pulse { animation: lp-pulse 2.4s ease-in-out infinite; }
-.lp-rise { animation: lp-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* backwards, not both: with a forwards fill the final transform stays on the page for ever, which traps every position:fixed drawer and dialog inside it. */
+.lp-rise { animation: lp-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 .lp-float { animation: lp-float 7s ease-in-out infinite; }
 .lp-shine { background-size: 200% 100%; animation: lp-shine 6s linear infinite; }
 .lp-grain { background-image: radial-gradient(rgb(244 241 234 / 0.06) 1px, transparent 1px); background-size: 24px 24px; }
@@ -763,3 +764,6 @@
 @keyframes lp-drop { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 .lp-drop { animation: lp-drop 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 @media (prefers-reduced-motion: reduce) { .lp-drop { animation: none !important; } }
+
+/* Devanagari glyphs are taller than Latin ones, so Hindi headings need more line height than the tight Latin setting. */
+html:lang(hi) :where(h1, h2, h3) { line-height: 1.32; }

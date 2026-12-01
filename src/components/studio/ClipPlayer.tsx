@@ -4,6 +4,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { ASPECTS, DEFAULT_STYLE, evenWords, type AspectKey, type CapLine, type CapStyle } from "@/lib/captions";
+import { useT } from "@/lib/i18n";
 import { fmtTime } from "@/lib/studio/media";
 import { srcFor, useStudio } from "@/lib/studio/store";
 import { Icon } from "./ui";
@@ -44,6 +45,7 @@ type Props = {
  */
 export function ClipPlayer({ clip, className = "", controls = true, autoPlay = false, active = true, loop = true, startMuted = true, seek, onTime, onVideo, rounded = "rounded-xl" }: Props) {
   const { uploadUrl } = useStudio();
+  const { t: tr } = useT();
   const url = srcFor(clip.src, uploadUrl);
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -126,7 +128,7 @@ export function ClipPlayer({ clip, className = "", controls = true, autoPlay = f
           muted={muted}
           playsInline
           preload="metadata"
-          aria-label="Clip preview"
+          aria-label={tr("player.preview")}
           onLoadedMetadata={(e) => {
             e.currentTarget.currentTime = clip.start;
             setT(clip.start);
@@ -142,10 +144,10 @@ export function ClipPlayer({ clip, className = "", controls = true, autoPlay = f
       )}
       {!url && (controls ? (
         <div className="absolute inset-0 grid place-items-center bg-black/55 p-4 text-center">
-          <p className="m-0 max-w-[18rem] text-[12.5px] leading-snug text-hm-ink/80">The video you added is not loaded in this tab. Add it again on the Create screen to play clips.</p>
+          <p className="m-0 max-w-[18rem] text-[12.5px] leading-snug text-hm-ink/80">{tr("player.notLoaded")}</p>
         </div>
       ) : (
-        <span className="pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1.5 font-mono text-[10px] whitespace-nowrap text-hm-ink/80 backdrop-blur-sm">Source not loaded</span>
+        <span className="pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1.5 text-center font-mono text-[10px] w-max max-w-[88%] text-hm-ink/80 backdrop-blur-sm">{tr("player.sourceNotLoaded")}</span>
       ))}
 
       {url && line && words.length > 0 && (
@@ -168,12 +170,12 @@ export function ClipPlayer({ clip, className = "", controls = true, autoPlay = f
 
       {controls && url && (
         <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-gradient-to-t from-black/80 to-transparent px-3 pt-8 pb-2.5 opacity-100 transition-opacity duration-300 min-[1024px]:opacity-0 min-[1024px]:group-hover/player:opacity-100 min-[1024px]:group-focus-within/player:opacity-100">
-          <button type="button" onClick={toggle} aria-label={playing ? "Pause" : "Play"} className="grid size-9 flex-none cursor-pointer place-items-center rounded-full bg-hm-ink/90 text-hm-bg">
+          <button type="button" onClick={toggle} aria-label={playing ? tr("player.pause") : tr("player.play")} className="grid size-9 flex-none cursor-pointer place-items-center rounded-full bg-hm-ink/90 text-hm-bg">
             <Icon name={playing ? "pause" : "play"} className="size-4" />
           </button>
           <input
             type="range"
-            aria-label="Playhead"
+            aria-label={tr("player.playhead")}
             min={clip.start}
             max={clip.end}
             step={0.05}
@@ -185,7 +187,7 @@ export function ClipPlayer({ clip, className = "", controls = true, autoPlay = f
             className="h-1 min-w-0 flex-1 cursor-pointer accent-[#D6C3A0]"
           />
           <span className="flex-none font-mono text-[10.5px] text-hm-ink/80">{fmtTime(Math.max(0, t - clip.start))}</span>
-          <button type="button" onClick={() => setMuted((m) => !m)} aria-label={muted ? "Unmute" : "Mute"} className="grid size-8 flex-none cursor-pointer place-items-center rounded-full text-hm-ink/90 hover:bg-hm-ink/15">
+          <button type="button" onClick={() => setMuted((m) => !m)} aria-label={muted ? tr("player.unmute") : tr("player.mute")} className="grid size-8 flex-none cursor-pointer place-items-center rounded-full text-hm-ink/90 hover:bg-hm-ink/15">
             <Icon name={muted ? "mute" : "sound"} className="size-4" />
           </button>
         </div>
